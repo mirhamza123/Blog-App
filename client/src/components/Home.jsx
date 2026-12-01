@@ -4,7 +4,7 @@ function Home() {
   return (
     <div className="min-h-screen bg-gray-100 py-10 px-5">
       <h1 className="text-4xl font-extrabold text-center text-gray-800 mb-10">
-        Latest Blogs
+        NEW Blogs
       </h1>
       <div className="flex flex-wrap justify-center gap-8">
         {BLOGS_DATA.map((blog) => (
