@@ -1,4 +1,38 @@
-name: Build and Push Docker Images
+# name: Build and Push Docker Images
+
+# on:
+#   push:
+#     branches: ["main"]
+
+# jobs:
+#   build-and-push:
+#     runs-on: ubuntu-latest
+
+#     steps:
+#       - name: Checkout code
+#         uses: actions/checkout@v3
+
+#       - name: Log in to Docker Hub
+#         uses: docker/login-action@v2
+#         with:
+#           username: ${{ secrets.DOCKERHUB_USERNAME }}
+#           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+#       - name: Build and Push Client Image
+#         uses: docker/build-push-action@v4
+#         with:
+#           context: ./client
+#           push: true
+#           tags: ${{ secrets.DOCKERHUB_USERNAME }}/blog-app-client:latest
+
+#       - name: Build and Push Server Image
+#         uses: docker/build-push-action@v4
+#         with:
+#           context: ./server
+#           push: true
+#           tags: ${{ secrets.DOCKERHUB_USERNAME }}/blog-app-server:latest
+
+name: Build, Push and Deploy Docker Images
 
 on:
   push:
@@ -7,7 +41,6 @@ on:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -31,3 +64,22 @@ jobs:
           context: ./server
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/blog-app-server:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/blog-app-client:latest
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/blog-app-server:latest
+            docker stop frontend backend || true
+            docker rm frontend backend || true
+            docker run -d -p 80:5173 --name frontend ${{ secrets.DOCKERHUB_USERNAME }}/blog-app-client:latest
+            docker run -d -p 5000:5000 --name backend ${{ secrets.DOCKERHUB_USERNAME }}/blog-app-server:latest
+            docker ps
