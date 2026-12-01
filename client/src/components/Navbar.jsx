@@ -5,7 +5,7 @@ function Navbar() {
   return (
     <div className="bg-amber-700 text-white p-10 flex justify-between items-center">
       <Link to="/">
-        <h1 className="text-4xl font-bold">Blog App</h1>
+        <h1 className="text-4xl font-bold">Blog Apps</h1>
       </Link>
       <ul className="flex gap-6 font-semibold text-xl">
         <Link to="/">
